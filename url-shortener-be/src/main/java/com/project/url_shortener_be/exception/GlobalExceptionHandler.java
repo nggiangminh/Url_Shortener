@@ -35,6 +35,7 @@ public class GlobalExceptionHandler {
         );
         
         log.error("Validation error: {}", errors);
+        log.error("Request body: {}", ex.getTarget());
         return ResponseEntity.badRequest().body(errorResponse);
     }
     

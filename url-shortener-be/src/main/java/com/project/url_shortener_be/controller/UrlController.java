@@ -19,7 +19,6 @@ import java.util.List;
 @RequestMapping("/api/v1/urls")
 @RequiredArgsConstructor
 @Slf4j
-@CrossOrigin(origins = "*")
 public class UrlController {
     
     private final UrlService urlService;
@@ -42,6 +41,7 @@ public class UrlController {
     @PostMapping
     public ResponseEntity<UrlResponse> createShortUrlAuto(@Valid @RequestBody CreateUrlAutoRequest request) {
         log.info("Received request to create short URL with auto-generated code for: {}", request.getOriginalUrl());
+        log.info("Request body: {}", request);
         
         try {
             UrlResponse response = urlService.createShortUrlAuto(request);
@@ -52,10 +52,10 @@ public class UrlController {
         }
     }
     
-    // Get URL by short code (for redirect)
-    @GetMapping("/{shortCode}")
+    // Get URL by short code (for API)
+    @GetMapping("/info/{shortCode}")
     public ResponseEntity<UrlResponse> getUrlByShortCode(@PathVariable String shortCode) {
-        log.info("Received request to get URL for short code: {}", shortCode);
+        log.info("Received request to get URL info for short code: {}", shortCode);
         
         try {
             UrlResponse response = urlService.getUrlByShortCode(shortCode);
@@ -145,4 +145,6 @@ public class UrlController {
             throw e;
         }
     }
+    
+
 }

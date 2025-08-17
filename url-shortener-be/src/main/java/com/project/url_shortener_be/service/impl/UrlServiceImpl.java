@@ -32,6 +32,11 @@ public class UrlServiceImpl implements UrlService {
     public UrlResponse createShortUrl(CreateUrlRequest request) {
         log.info("Creating short URL for: {}", request.getOriginalUrl());
         
+        // Check for redirect loop
+        if (isRedirectLoop(request.getOriginalUrl())) {
+            throw new RuntimeException("Cannot create short URL for the same domain to prevent redirect loops");
+        }
+        
         // Check if custom short code already exists
         if (urlRepository.existsByShortCode(request.getCustomShortCode())) {
             throw new RuntimeException("Short code already exists: " + request.getCustomShortCode());
@@ -51,6 +56,11 @@ public class UrlServiceImpl implements UrlService {
     @Override
     public UrlResponse createShortUrlAuto(CreateUrlAutoRequest request) {
         log.info("Creating short URL with auto-generated code for: {}", request.getOriginalUrl());
+        
+        // Check for redirect loop
+        if (isRedirectLoop(request.getOriginalUrl())) {
+            throw new RuntimeException("Cannot create short URL for the same domain to prevent redirect loops");
+        }
         
         // Generate unique short code
         String shortCode = generateUniqueShortCode();
@@ -187,5 +197,22 @@ public class UrlServiceImpl implements UrlService {
         }
         
         return sb.toString();
+    }
+    
+    // Helper method to check for redirect loop
+    private boolean isRedirectLoop(String originalUrl) {
+        try {
+            String currentDomain = baseUrl.replace("http://", "").replace("https://", "");
+            String targetDomain = originalUrl.replace("http://", "").replace("https://", "");
+            
+            // Remove port numbers for comparison
+            currentDomain = currentDomain.split(":")[0];
+            targetDomain = targetDomain.split(":")[0];
+            
+            return currentDomain.equals(targetDomain) || targetDomain.startsWith(currentDomain + "/");
+        } catch (Exception e) {
+            log.warn("Error checking redirect loop for URL: {}", originalUrl, e);
+            return false;
+        }
     }
 }
